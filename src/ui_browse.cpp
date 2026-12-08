@@ -2165,6 +2165,11 @@ namespace bp
 				}));
 			if (doc)
 				left.push_back(item(&G_FILE, "Open", "", [this, path](Player& p) { ui.openFile(path, p); return false; }));
+			if (onRow && id == 2 && isPlaylistFile(path))
+				left.push_back(item(&G_SHUFFLE, "Shuffle", "Plays the playlist shuffled", [this, path](Player& p) {
+					ui.openPlaylistFile(path, p, true);
+					return false;
+				}));
 			if (id == 1 && onRow)
 				left.push_back(item(&G_FOLDER, "Open", "", [this, path](Player& p) {
 					if (isNetPath(path)) { ui.browse->netSelect.clear(); enterFolder(path, p); }

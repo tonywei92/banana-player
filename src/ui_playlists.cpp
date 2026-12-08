@@ -1813,9 +1813,7 @@ namespace bp
 		if (!plStore || id.empty() || id.find('/') != std::string::npos || id[0] == '.') return "";
 		for (auto& i : plStore->list())
 		{
-			std::string stem = baseName(i.file);
-			if (stem.size() > 4 && stem.compare(stem.size() - 4, 4, ".m3u") == 0) stem.resize(stem.size() - 4);
-			if (stem == id) return i.file;
+			if (playlistStem(i.file) == id) return i.file;
 		}
 		return "";
 	}

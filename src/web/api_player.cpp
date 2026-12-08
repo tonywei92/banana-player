@@ -93,9 +93,7 @@ namespace bp
 		// a playlist's id: its file's name less ".m3u"
 		std::string playlistId(const std::string& file)
 		{
-			std::string b = baseOf(file);
-			if (b.size() > 4 && b.compare(b.size() - 4, 4, ".m3u") == 0) b.resize(b.size() - 4);
-			return b;
+			return playlistStem(file);
 		}
 
 		// the request's paths made real (on the server's thread: the checks touch the card); false: answered

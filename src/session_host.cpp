@@ -338,9 +338,7 @@ namespace bp
 		i.source.title = title;
 		// a playlist's: its name as the pages know it (the file's, less ".m3u"; never the path, which is in the state
 		// folder): an edit to it reaches the list that plays (playlistEdited)
-		std::string stem = sourceId.substr(sourceId.rfind('/') + 1);
-		if (stem.size() > 4 && stem.compare(stem.size() - 4, 4, ".m3u") == 0) stem.resize(stem.size() - 4);
-		i.source.id = stem;
+		i.source.id = playlistStem(sourceId);
 		i.t = t;
 		if (out)
 		{
@@ -409,8 +407,7 @@ namespace bp
 	void SessionHost::playlistEdited(const std::string& id, const std::vector<std::string>& paths, const std::vector<int>& remap)
 	{
 		// (the session names a playlist by its file's name less ".m3u", here and in the pages)
-		std::string stem = id.substr(id.rfind('/') + 1);
-		if (stem.size() > 4 && stem.compare(stem.size() - 4, 4, ".m3u") == 0) stem.resize(stem.size() - 4);
+		std::string stem = playlistStem(id);
 		if (s.index < 0 || s.source.kind != 2 || s.source.id.empty() || s.source.id != stem)
 		{
 			if (s.index >= 0 && s.source.kind == 2) fprintf(stderr, "session: playlist %s edited, another plays (%s)\n", stem.c_str(), s.source.id.c_str());

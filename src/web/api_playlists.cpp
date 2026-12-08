@@ -72,10 +72,7 @@ namespace bp
 
 		std::string idOf(const std::string& file)
 		{
-			size_t s = file.rfind('/');
-			std::string b = s == std::string::npos ? file : file.substr(s + 1);
-			if (b.size() > 4 && b.compare(b.size() - 4, 4, ".m3u") == 0) b.resize(b.size() - 4);
-			return b;
+			return playlistStem(file);
 		}
 
 		bool isDir(const std::string& path)

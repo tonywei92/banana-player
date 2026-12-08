@@ -10921,6 +10921,22 @@ static void testPlaylists()
 	CHECK_EQ(longl.entries.size(), size_t(1));
 	CHECK_EQ(sk, 1);
 
+	// a playlist in a folder of the card (a Jellyfin export): its relative paths are its own folder's, and both
+	// extensions are playlists and drop from the id
+	Playlist jf;
+	parseM3u("#EXTM3U\n#EXTINF:-1,Ace - Five\nAce/Five-A-Side/How Long.mp3\n/m/abs.mp3\n", "/music/Pop", jf, sk);
+	CHECK_EQ(jf.entries.size(), size_t(2));
+	CHECK_EQ(jf.entries[0].path, std::string("/music/Pop/Ace/Five-A-Side/How Long.mp3"));
+	CHECK_EQ(jf.entries[0].title, std::string("Ace - Five"));
+	CHECK_EQ(jf.entries[1].path, std::string("/m/abs.mp3"));
+	CHECK_EQ(isPlaylistFile("/music/Pop/Hits.M3U8"), true);
+	CHECK_EQ(isPlaylistFile("/music/Pop/Hits.m3u"), true);
+	CHECK_EQ(isPlaylistFile("/music/Pop/Hits.mp3"), false);
+	CHECK_EQ(isPlaylistFile("/music/.hidden.m3u8"), false);
+	CHECK_EQ(playlistStem("/music/Pop/Hits.m3u8"), std::string("Hits"));
+	CHECK_EQ(playlistStem("/state/playlists/.liked.m3u"), std::string(".liked"));
+	CHECK_EQ(playlistStem("/state/playlists/plain"), std::string("plain"));
+
 	// file names
 	CHECK_EQ(playlistFileName("Road trip"), std::string("Road trip.m3u"));
 	CHECK_EQ(playlistFileName("a/b"), std::string("a_b.m3u"));

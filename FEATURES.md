@@ -508,6 +508,11 @@ Each playlist is saved on the card as an `.m3u` text file (the usual playlist fo
 `home/.config/banana-player/playlists/`. A change is saved about a second after you make it, and when you leave
 Playlists.
 
+**A playlist file in a music folder** plays as a playlist: an `.m3u` or `.m3u8` file (any case) anywhere on the card,
+such as one a Jellyfin export (JellyTunes) wrote beside its songs. Its paths are relative to the file's own folder.
+Open it in **Files** and its entries play from the first; **X** → **Shuffle** plays it shuffled. Entries the player
+can't play are skipped.
+
 ## Like and Add to playlist
 
 Like a song or a video to keep it in **Liked**, a playlist of its own. Photos and folders can't be liked.

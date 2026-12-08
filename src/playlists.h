@@ -32,6 +32,12 @@ namespace bp
 	bool parseM3u(const std::string& text, const std::string& m3uDir, Playlist& out, int& skipped);
 	std::string serializeM3u(const Playlist&);
 	std::string entryTitle(const std::string& path);	// file stem (netBaseName for bpnet)
+	// A playlist file by its name: .m3u or .m3u8, any case, not a dot file. Such a file in any folder plays as a
+	// playlist (Jellyfin exports put their paths relative to the file's own folder, which parseM3u resolves).
+	bool isPlaylistFile(const std::string& path);
+	// Its id: the file's name without the .m3u or .m3u8 ("Jelly.m3u8" -> "Jelly", ".liked.m3u" -> ".liked"). The session,
+	// the pages and the web dashboard all name a playlist this way, so every one of them strips both extensions.
+	std::string playlistStem(const std::string& file);
 
 	enum class PlNameError { None, Empty, TooLong, BadChar, Taken, Builtin };
 	// trimmed, 1-40 bytes, no control chars and no '/', unique ignoring ASCII case; renaming may keep its own name

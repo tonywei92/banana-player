@@ -599,6 +599,8 @@ namespace bp
 		bool mangaOn = false;		// the manga reader's switch, kept here for tileSub (no Player there)
 		// a recent file played (as All recent's rows play one), from its start, shown in its folder (Files or Network)
 		void openFile(const std::string& path, Player& p);
+		// a .m3u or .m3u8 file anywhere on the card, played as a playlist (shuffled when asked)
+		void openPlaylistFile(const std::string& path, Player& p, bool shuffle);
 		void showInFolder(const std::string& path, Player& p);
 		// a library page's More (Music, Videos, Books): Show in Files — its folder in Files, the cursor on it (to rename,
 		// move or delete it there); B in that folder comes back to the page (Browse::backPage)

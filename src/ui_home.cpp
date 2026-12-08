@@ -510,7 +510,11 @@ namespace bp
 			std::string shown = ctx.name == PlaylistStore::LIKED_ID ? PlaylistStore::LIKED_NAME : ctx.name;
 			out.plName = ctx.name;
 			out.title = shown;
-			if (!store || !store->load(store->dir() + "/" + ctx.name + ".m3u", out.pl, skipped))
+			// (the file's extension: .m3u as the Playlists tab saves it; .m3u8 if one was put there by hand)
+			std::string file = store ? store->dir() + "/" + ctx.name + ".m3u" : std::string();
+			if (store && access(file.c_str(), F_OK) != 0 && access((store->dir() + "/" + ctx.name + ".m3u8").c_str(), F_OK) == 0)
+				file = store->dir() + "/" + ctx.name + ".m3u8";
+			if (!store || !store->load(file, out.pl, skipped))
 			{
 				out.why = "The playlist " + quoted(shown) + " is gone";
 				return true;
@@ -1566,10 +1570,36 @@ namespace bp
 
 	// ---- what plays a file, and where it is (Ui's; Home and the dashboard call these) ----
 
+	void Ui::openPlaylistFile(const std::string& path, Player& p, bool shuffle)
+	{
+		// the same as a playlist of the Playlists tab: its paths are relative to its own folder, which
+		// PlaylistStore::load resolves, and a file that lists nothing playable says so
+		PlaylistStore* store = browse->playlists->plStore.get();
+		Playlist pl;
+		int skipped = 0;
+		if (!store || !store->load(path, pl, skipped))
+		{
+			alert("Can\xE2\x80\x99t open this playlist", "\"" + baseName(path) + "\" couldn\xE2\x80\x99t be read.");
+			return;
+		}
+		if (pl.entries.empty())
+		{
+			p.osd("\"" + baseName(path) + "\" has nothing to play");
+			return;
+		}
+		browse->playlists->plPlay(pl, 0, shuffle, p);
+	}
+
 	void Ui::openFile(const std::string& path, Player& p)
 	{
 		// a document (TXT, EPUB, PDF, a comic): its viewer, not the player
 		if (openDocument(path, p)) return;
+		// a playlist file (.m3u, .m3u8): its entries play, from the first
+		if (isPlaylistFile(path) && !isNetPath(path))
+		{
+			openPlaylistFile(path, p, false);
+			return;
+		}
 		// one on the network: copied to the card first, then opened from there
 		if (isNetPath(path) && !isMediaFile(path))
 		{

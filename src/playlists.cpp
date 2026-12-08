@@ -161,6 +161,25 @@ namespace bp
 		}
 	}
 
+	bool isPlaylistFile(const std::string& path)
+	{
+		size_t s = path.find_last_of('/');
+		return isM3uName(s == std::string::npos ? path : path.substr(s + 1));
+	}
+
+	std::string playlistStem(const std::string& file)
+	{
+		size_t s = file.find_last_of('/');
+		std::string b = s == std::string::npos ? file : file.substr(s + 1);
+		std::string l = lower(b);
+		for (const char* e : {".m3u8", ".m3u"})
+		{
+			size_t k = strlen(e);
+			if (l.size() > k && l.compare(l.size() - k, k, e) == 0) return b.substr(0, b.size() - k);
+		}
+		return b;
+	}
+
 	std::string entryTitle(const std::string& path)
 	{
 		return stemOf(isNetPath(path) ? netBaseName(path) : baseName(path));
